@@ -72,7 +72,7 @@ export const CartItem = ({ item, index, isRegistering, onEditItem }) => {
           disabled={isRegistering}
           style={{
             ...iconButtonStyle,
-            background: "#C62828",
+            background: "#9f174b",
           }}
         >
           <TrashIcon />

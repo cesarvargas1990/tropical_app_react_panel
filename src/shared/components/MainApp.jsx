@@ -28,6 +28,7 @@ import { useCartActions } from "../hooks/useCartActions";
 
 // Shared components
 import { AppHeader } from "./AppHeader";
+import { InsomniaLogo } from "./InsomniaLogo";
 import { ProductSearchKeyboard } from "./ProductSearchKeyboard";
 import { buildDirectAccessGroupLayouts } from "../utils/directAccessLayout";
 
@@ -412,6 +413,8 @@ function MainApp({ userName = "" }) {
         onCartClick={openCart}
         onSearchClick={() => setShowSearchKeyboard(true)}
       />
+
+      <InsomniaLogo />
 
       <main className="main">
         <div className="product-search-bar">
