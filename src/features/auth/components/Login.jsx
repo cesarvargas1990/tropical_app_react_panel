@@ -17,7 +17,7 @@ export function Login({ onLoginSuccess }) {
     if (result.success) {
       onLoginSuccess();
     } else {
-      Swal.fire({
+      void Swal.fire({
         icon: "error",
         title: "Error",
         text: result.error || "Credenciales incorrectas",
