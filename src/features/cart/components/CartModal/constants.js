@@ -13,7 +13,7 @@ export const ICON_BUTTON_STYLE = {
 export const LOADING_OVERLAY_STYLE = {
   position: "absolute",
   inset: 0,
-  background: "rgba(0,0,0,0.55)",
+  background: "rgba(9,6,15,0.72)",
   zIndex: 9999,
   display: "flex",
   alignItems: "center",
@@ -24,8 +24,8 @@ export const LOADING_OVERLAY_STYLE = {
 
 export const LOADING_MESSAGE_STYLE = {
   padding: "14px 18px",
-  background: "rgba(255,255,255,0.10)",
-  border: "1px solid rgba(255,255,255,0.18)",
+  background: "rgba(33,19,46,0.96)",
+  border: "1px solid rgba(168,85,247,0.42)",
   borderRadius: 12,
   color: "#fff",
   fontWeight: 700,

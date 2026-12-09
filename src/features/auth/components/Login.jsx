@@ -17,13 +17,13 @@ export function Login({ onLoginSuccess }) {
     if (result.success) {
       onLoginSuccess();
     } else {
-      Swal.fire({
+      void Swal.fire({
         icon: "error",
         title: "Error",
         text: result.error || "Credenciales incorrectas",
-        background: "#0f172a",
-        color: "#fff",
-        confirmButtonColor: "#6366F1",
+        background: "#100b19",
+        color: "#f8f7fc",
+        confirmButtonColor: "#a855f7",
       });
     }
   };

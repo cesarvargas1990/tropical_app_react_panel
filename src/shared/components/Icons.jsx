@@ -13,9 +13,7 @@ export const ScannerIcon = () => (
     <path d="M4 17v2a1 1 0 0 0 1 1h2" />
     <path d="M20 7V5a1 1 0 0 0-1-1h-2" />
     <path d="M20 17v2a1 1 0 0 1-1 1h-2" />
-    <path d="M8 6v12" />
-    <path d="M12 6v12" />
-    <path d="M16 6v12" />
+    <rect x="8" y="9" width="8" height="6" rx="1" />
   </svg>
 );
 
