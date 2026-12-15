@@ -6,6 +6,7 @@ import {
   removeStorageKey,
   writeJsonStorage,
 } from "../../../shared/services/localStorage";
+import { getSessionOwner } from "../../../shared/services/sessionOwner";
 
 const LATEST_SALES_CACHE_KEY = "tropical.latestSales.cache.v1";
 const PENDING_SALES_KEY = "tropical.pendingSales.queue.v1";
@@ -420,6 +421,7 @@ export function queuePendingSale(items, options = {}) {
   const entry = {
     id: buildPendingSaleId(),
     createdAt: new Date().toISOString(),
+    owner: getSessionOwner() || null,
     clearServerCartAfterSync:
       options.clearServerCartAfterSync === true &&
       String(options.deviceId ?? "").trim() !== "",
@@ -503,13 +505,32 @@ export async function registerSaleDirect(items, options = {}) {
   return response.data;
 }
 
+// Las ventas guardadas antes de registrar dueño quedan para la sesión actual.
+function claimUnownedSales() {
+  const owner = getSessionOwner();
+  const queue = getPendingSales();
+
+  if (!owner || queue.every((sale) => sale.owner)) {
+    return queue;
+  }
+
+  const claimed = queue.map((sale) => (sale.owner ? sale : { ...sale, owner }));
+  setPendingSales(claimed);
+  return claimed;
+}
+
+// Cada venta sin conexión la envía solo quien la hizo.
+function belongsToSession(sale) {
+  return !sale.owner || sale.owner === getSessionOwner();
+}
+
 export async function syncPendingSales() {
   if (syncPendingSalesPromise) {
     return syncPendingSalesPromise;
   }
 
   syncPendingSalesPromise = (async () => {
-    const queue = getPendingSales();
+    const queue = claimUnownedSales();
 
     if (!queue.length) {
       return { synced: 0, remaining: 0 };
@@ -517,9 +538,12 @@ export async function syncPendingSales() {
 
     let synced = 0;
     const syncedSales = [];
-    const remaining = [];
 
     for (const sale of queue) {
+      if (!belongsToSession(sale)) {
+        continue;
+      }
+
       try {
         await registerSaleDirect(sale.items ?? [], { offline: true });
 
@@ -537,9 +561,15 @@ export async function syncPendingSales() {
         synced += 1;
         syncedSales.push(sale);
       } catch {
-        remaining.push(sale);
+        // Queda en la cola para el próximo intento.
       }
     }
+
+    // Se relee la cola para no perder ventas guardadas mientras se enviaba.
+    const syncedIds = new Set(syncedSales.map((sale) => sale.id));
+    const remaining = getPendingSales().filter(
+      (sale) => !syncedIds.has(sale.id),
+    );
 
     if (remaining.length) {
       setPendingSales(remaining);

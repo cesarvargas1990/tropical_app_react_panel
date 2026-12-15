@@ -1,5 +1,6 @@
 import axios from "axios";
 import Swal from "sweetalert2";
+import { OWNER_KEY } from "./sessionOwner";
 
 const AUTH_TOKEN_KEY = "auth_token";
 const AUTH_USER_NAME_KEY = "auth_user_name";
@@ -16,6 +17,8 @@ function clearStoredAuth() {
   localStorage.removeItem(AUTH_USER_NAME_KEY);
   sessionStorage.removeItem(AUTH_TOKEN_KEY);
   sessionStorage.removeItem(AUTH_USER_NAME_KEY);
+  localStorage.removeItem(OWNER_KEY);
+  sessionStorage.removeItem(OWNER_KEY);
 }
 
 const api = axios.create({

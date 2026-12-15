@@ -1,5 +1,9 @@
 import { useState, useCallback, useEffect } from "react";
 import { apiLogin, apiValidateToken } from "../services/authService";
+import {
+  OWNER_KEY,
+  setSessionOwner,
+} from "../../../shared/services/sessionOwner";
 
 const AUTH_TOKEN_KEY = "auth_token";
 const AUTH_USER_NAME_KEY = "auth_user_name";
@@ -53,17 +57,22 @@ function clearAuthStorage() {
   localStorage.removeItem(AUTH_USER_NAME_KEY);
   sessionStorage.removeItem(AUTH_TOKEN_KEY);
   sessionStorage.removeItem(AUTH_USER_NAME_KEY);
+  localStorage.removeItem(OWNER_KEY);
+  sessionStorage.removeItem(OWNER_KEY);
 }
 
-function persistAuth(token, userName, rememberMe) {
+function persistAuth(token, userName, rememberMe, email) {
   const targetStorage = rememberMe ? localStorage : sessionStorage;
   const staleStorage = rememberMe ? sessionStorage : localStorage;
   const safeUserName = sanitizeUserName(userName);
 
   staleStorage.removeItem(AUTH_TOKEN_KEY);
   staleStorage.removeItem(AUTH_USER_NAME_KEY);
+  localStorage.removeItem(OWNER_KEY);
+  sessionStorage.removeItem(OWNER_KEY);
   targetStorage.setItem(AUTH_TOKEN_KEY, token);
   targetStorage.setItem(AUTH_USER_NAME_KEY, safeUserName);
+  setSessionOwner(email);
 }
 
 /**
@@ -135,7 +144,7 @@ export function useAuth() {
         user?.name ?? user?.email ?? user?.username ?? "",
       );
 
-      persistAuth(token, resolvedUserName, rememberMe);
+      persistAuth(token, resolvedUserName, rememberMe, user?.email ?? email);
       setUserName(resolvedUserName);
       setIsAuthenticated(true);
       return { success: true, token, user };

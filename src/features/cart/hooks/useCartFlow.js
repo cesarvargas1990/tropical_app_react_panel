@@ -8,6 +8,8 @@ import {
   scanCartItem,
 } from "../services/cartService";
 import { getDeviceId } from "../../../shared/services/deviceId";
+import { getSessionOwner } from "../../../shared/services/sessionOwner";
+import { claimLegacyDraft, getDraftStorageKey } from "../utils/draftStorage";
 import { parseProductNameParts } from "../../../shared/utils/productName";
 import {
   isNavigatorOnline,
@@ -25,10 +27,6 @@ import {
 let sharedAudioCtx = null;
 let optimisticItemCounter = 0;
 
-function getDraftStorageKey(deviceId) {
-  return `tropical.cart.draft.${deviceId}`;
-}
-
 function isLocalOnlyItem(item) {
   return Boolean(item?.__localOnly);
 }
@@ -40,6 +38,11 @@ export function useCartFlow({
   products,
 }) {
   const deviceId = useMemo(() => getDeviceId(), []);
+  // Se fija al montar: el borrador en pantalla pertenece a quien lo abrió.
+  const draftKey = useMemo(
+    () => getDraftStorageKey(deviceId, getSessionOwner()),
+    [deviceId],
+  );
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [sizeState, setSizeState] = useState({});
   const [cartItems, setCartItems] = useState([]);
@@ -73,31 +76,30 @@ export function useCartFlow({
 
   const persistLocalDraft = useCallback(
     (items) => {
-      const storageKey = getDraftStorageKey(deviceId);
       const cleanItems = (items ?? []).map((item) => ({
         ...item,
         __localOnly: true,
       }));
 
       if (!cleanItems.length) {
-        removeStorageKey(storageKey);
+        removeStorageKey(draftKey);
         localDraftActiveRef.current = false;
         return;
       }
 
-      writeJsonStorage(storageKey, {
+      writeJsonStorage(draftKey, {
         items: cleanItems,
         updatedAt: new Date().toISOString(),
       });
       localDraftActiveRef.current = true;
     },
-    [deviceId],
+    [draftKey],
   );
 
   const clearLocalDraft = useCallback(() => {
-    removeStorageKey(getDraftStorageKey(deviceId));
+    removeStorageKey(draftKey);
     localDraftActiveRef.current = false;
-  }, [deviceId]);
+  }, [draftKey]);
 
   const setLocalDraftItems = useCallback(
     (updater) => {
@@ -195,7 +197,8 @@ export function useCartFlow({
   }, [cartId, cartItems, cartStatus]);
 
   useEffect(() => {
-    const draft = readJsonStorage(getDraftStorageKey(deviceId), null);
+    claimLegacyDraft(deviceId, draftKey);
+    const draft = readJsonStorage(draftKey, null);
     const draftItems = Array.isArray(draft?.items)
       ? draft.items.map(enrichCartItem)
       : [];
@@ -204,7 +207,7 @@ export function useCartFlow({
       setCartItems(draftItems);
       localDraftActiveRef.current = true;
     }
-  }, [deviceId, enrichCartItem]);
+  }, [deviceId, draftKey, enrichCartItem]);
 
   const mergePendingOptimisticItems = useCallback((serverItems) => {
     const pendingItems = Array.from(pendingOptimisticItemsRef.current.values());
