@@ -13,6 +13,8 @@ vi.mock("../../src/features/auth/services/authService", () => ({
   apiValidateToken: vi.fn(),
 }));
 
+const ANA = "61-6e-61-40-62-61-72-2e-63-6f";
+
 describe("dueño de la sesión", () => {
   beforeEach(() => {
     localStorage.clear();
@@ -28,8 +30,8 @@ describe("dueño de la sesión", () => {
     sessionStorage.setItem("auth_token", "t");
     expect(hasUnknownOwner()).toBe(true);
     setSessionOwner(" Ana@Bar.CO ");
-    expect(sessionStorage.getItem(OWNER_KEY)).toBe("ana%40bar.co");
-    expect(getSessionOwner()).toBe("ana%40bar.co");
+    expect(sessionStorage.getItem(OWNER_KEY)).toBe(ANA);
+    expect(getSessionOwner()).toBe(ANA);
   });
 
   it("completa una sesión ya abierta sin tocar el token", async () => {
@@ -42,7 +44,7 @@ describe("dueño de la sesión", () => {
     const { result } = renderHook(() => useSessionOwner(true));
     expect(result.current).toBe(false);
     await waitFor(() => expect(result.current).toBe(true));
-    expect(getSessionOwner()).toBe("ana%40bar.co");
+    expect(getSessionOwner()).toBe(ANA);
     expect(localStorage.getItem("auth_token")).toBe("actual");
   });
 

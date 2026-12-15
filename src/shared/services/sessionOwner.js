@@ -6,13 +6,15 @@
 export const OWNER_KEY = "auth_user_email";
 const TOKEN_KEY = "auth_token";
 
-// Se codifica antes de guardarlo: viene de lo que se escribe en el login.
+// Solo se guardan los códigos de cada carácter, nunca el texto recibido.
 function encodeOwner(email) {
-  return encodeURIComponent(
-    String(email ?? "")
-      .trim()
-      .toLowerCase(),
-  );
+  const normalized = String(email ?? "")
+    .trim()
+    .toLowerCase();
+
+  return Array.from(normalized, (char) =>
+    char.codePointAt(0).toString(16),
+  ).join("-");
 }
 
 function getSessionStorageWithToken() {
