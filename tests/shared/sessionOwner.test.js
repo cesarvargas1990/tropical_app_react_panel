@@ -20,7 +20,7 @@ describe("dueño de la sesión", () => {
     vi.mocked(apiValidateToken).mockReset();
   });
 
-  it("vive junto al token y se normaliza", () => {
+  it("vive junto al token y se normaliza y codifica", () => {
     setSessionOwner("sin@sesion.co");
     expect(getSessionOwner()).toBe("");
     expect(hasUnknownOwner()).toBe(false);
@@ -28,8 +28,8 @@ describe("dueño de la sesión", () => {
     sessionStorage.setItem("auth_token", "t");
     expect(hasUnknownOwner()).toBe(true);
     setSessionOwner(" Ana@Bar.CO ");
-    expect(sessionStorage.getItem(OWNER_KEY)).toBe("ana@bar.co");
-    expect(getSessionOwner()).toBe("ana@bar.co");
+    expect(sessionStorage.getItem(OWNER_KEY)).toBe("ana%40bar.co");
+    expect(getSessionOwner()).toBe("ana%40bar.co");
   });
 
   it("completa una sesión ya abierta sin tocar el token", async () => {
@@ -42,7 +42,7 @@ describe("dueño de la sesión", () => {
     const { result } = renderHook(() => useSessionOwner(true));
     expect(result.current).toBe(false);
     await waitFor(() => expect(result.current).toBe(true));
-    expect(getSessionOwner()).toBe("ana@bar.co");
+    expect(getSessionOwner()).toBe("ana%40bar.co");
     expect(localStorage.getItem("auth_token")).toBe("actual");
   });
 

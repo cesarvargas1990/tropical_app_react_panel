@@ -6,10 +6,13 @@
 export const OWNER_KEY = "auth_user_email";
 const TOKEN_KEY = "auth_token";
 
-export function normalizeOwner(value) {
-  return String(value ?? "")
-    .trim()
-    .toLowerCase();
+// Se codifica antes de guardarlo: viene de lo que se escribe en el login.
+function encodeOwner(email) {
+  return encodeURIComponent(
+    String(email ?? "")
+      .trim()
+      .toLowerCase(),
+  );
 }
 
 function getSessionStorageWithToken() {
@@ -19,12 +22,12 @@ function getSessionStorageWithToken() {
 }
 
 export function getSessionOwner() {
-  return normalizeOwner(getSessionStorageWithToken()?.getItem(OWNER_KEY));
+  return getSessionStorageWithToken()?.getItem(OWNER_KEY) ?? "";
 }
 
 export function setSessionOwner(email) {
   const storage = getSessionStorageWithToken();
-  const owner = normalizeOwner(email);
+  const owner = encodeOwner(email);
   if (storage && owner) storage.setItem(OWNER_KEY, owner);
 }
 
